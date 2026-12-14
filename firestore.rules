@@ -1,0 +1,102 @@
+rules_version = '2';
+
+// MelgardoStyle Firestore security rules.
+// Deploy: Firebase Console → Firestore Database → Rules (paste + Publish),
+// or `firebase deploy --only firestore:rules`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // The store owner signs in with the hardcoded admin login, which uses this
+    // Firebase Auth account (AppConfig.adminAuthEmail). Change both together.
+    function isAdmin() {
+      return signedIn() && (
+        request.auth.token.email == 'admin@melgardo.ph' ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    // Admin "Ratings & Reviews" lists every review with a collection-group query.
+    match /{path=**}/reviews/{reviewId} {
+      allow read: if true;
+    }
+
+    // ── Users + their persisted cart ─────────────────────────────
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // New accounts are always customers.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'customer';
+      // Users edit their own profile but can never change their role.
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role);
+
+      match /cart/{productId} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // ── Catalog ──────────────────────────────────────────────────
+    match /products/{productId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      // Customers may only touch the fields that checkout (stock) and the
+      // review transaction (rating, reviewCount) change.
+      allow update: if isAdmin() || (signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['stock', 'rating', 'reviewCount'])
+        && request.resource.data.stock >= 0);
+
+      match /reviews/{reviewId} {
+        allow read: if true;
+        allow create: if isAdmin() || (signedIn()
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5);
+        // One review per customer per product: after rating, the customer
+        // can only edit their own stars and comment.
+        allow update: if isAdmin() || (signedIn()
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['rating', 'comment', 'updatedAt'])
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5);
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ── Store settings (GCash number, account name, QR) ──────────
+    match /settings/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ── Orders ───────────────────────────────────────────────────
+    match /orders/{orderId} {
+      allow read: if signedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'Pending';
+      // Admin updates order + payment status. The buyer can only mark items
+      // as reviewed, or (re)upload a GCash receipt, which puts the payment
+      // back to "Pending Verification".
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.userId == request.auth.uid
+        && (
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['reviewedProductIds'])
+          || (request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['paymentProofUrl', 'paymentStatus'])
+              && resource.data.paymentMethod == 'GCash'
+              && request.resource.data.paymentStatus == 'Pending Verification')
+        ));
+      allow delete: if isAdmin();
+    }
+  }
+}

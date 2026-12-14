@@ -1,0 +1,43 @@
+name: melgardo
+description: "MelgardoStyle - Cultural & Contemporary Fashion E-Commerce"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.2
+  google_fonts: ^6.2.1
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  google_sign_in: ^7.2.0
+  cloud_firestore: ^7.2.0
+  cached_network_image: ^4.1.1
+  http: ^1.6.0
+  image_picker: ^1.2.4
+  intl: ^0.20.3
+  crypto: ^3.0.8
+  material_ui: ^1.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - lib/melgardo-img/
+    - lib/melgardo-img/blueNecktie/
+    - lib/melgardo-img/celestialBlack/
+    - lib/melgardo-img/celestialBlue/
+    - lib/melgardo-img/celestialGreen/
+    - lib/melgardo-img/celestialPink/
+    - lib/melgardo-img/celestialPurple/
+    - lib/melgardo-img/celestialTeal/
+    - lib/melgardo-img/pday-bags/

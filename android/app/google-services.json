@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "462265920512",
+    "project_id": "melgardo",
+    "storage_bucket": "melgardo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:462265920512:android:6250b359e83fd051a1fce5",
+        "android_client_info": {
+          "package_name": "com.example.melgardo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "462265920512-5raqo54skqb8a6ue2k9lpvlmh5akvpgs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.melgardo",
+            "certificate_hash": "d956407790289dc51a588c3cb97edc4c405296e5"
+          }
+        },
+        {
+          "client_id": "462265920512-tffqd996fvrrv109laesveetgn7olk2h.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHWZcxeQUhl48fvQ9QTmoW0hkolVFR3W8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "462265920512-tffqd996fvrrv109laesveetgn7olk2h.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "462265920512-e4a9sb6vnr5flonato9c2if5e0kkjua7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.melgardo"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
